@@ -35092,13 +35092,7 @@
 
       orderedLinks.forEach(link => {
         const isMatch = matchingLinks.includes(link);
-        const card = link.querySelector('.title-card');
-
         link.classList.toggle('hidden-game', !!searchTerm && !isMatch);
-        if (card) {
-          card.classList.toggle('highlight-saved', !!searchTerm && isMatch);
-        }
-
         resultsContainer.appendChild(link);
       });
 
