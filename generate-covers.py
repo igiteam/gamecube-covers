@@ -7,13 +7,14 @@ Shows title as text overlay when image fails to load
 
 import json
 import os
-from datetime import datetime
 
 # Configuration
-JSON_FILE = "gamecube_games_dolphin.json"
-OUTPUT_HTML = "gamecube_games_dolphin.html"
+JSON_FILE = "gamecubegames.json"
+OUTPUT_HTML = "index.html"
 PLACEHOLDER_IMAGE = "https://raw.githubusercontent.com/igiteam/gamecube-covers/refs/heads/master/gamecube-cover-default.png"
-RAW_BASE_URL = "https://raw.githubusercontent.com/igiteam/gamecube-covers/tree/master/Named_Boxarts"
+RAW_BASE_URL = "https://raw.githubusercontent.com/igiteam/gamecube-covers/refs/heads/main/covers"
+RAW_ASSETS_BASE = "https://raw.githubusercontent.com/igiteam/gamecube-covers/refs/heads/main"
+
 
 def load_games_data():
     """Load games from JSON file and remove duplicates by TITLE"""
@@ -21,33 +22,37 @@ def load_games_data():
         print(f"❌ Error: {JSON_FILE} not found!")
         print("Please run the cover downloader first to generate the JSON file.")
         return None
-    
-    with open(JSON_FILE, 'r', encoding='utf-8') as f:
+
+    with open(JSON_FILE, "r", encoding="utf-8") as f:
         games = json.load(f)
-    
+
     # Remove duplicates by TITLE (keep first occurrence)
     seen_titles = set()
     unique_games = []
     for game in games:
-        title = game['title'].lower().strip()
-        if title not in seen_titles:
+        title = str(game.get("title", "")).lower().strip()
+        if title and title not in seen_titles:
             seen_titles.add(title)
             unique_games.append(game)
-    
+
     if len(unique_games) < len(games):
         print(f"✅ Removed {len(games) - len(unique_games)} duplicates by title")
-    
+
     print(f"✅ Loaded {len(unique_games)} unique games from {JSON_FILE}")
     return unique_games
 
+
 def generate_html(games):
     """Generate the grid website HTML"""
-    
-    games.sort(key=lambda x: x['title'].lower())
-    
+
+    games.sort(key=lambda x: str(x.get("title", "")).lower())
+
     total_games = len(games)
-    with_2d = sum(1 for g in games if g['cover_url'] != PLACEHOLDER_IMAGE)
-    
+    safe_placeholder = PLACEHOLDER_IMAGE.replace('"', "&quot;")
+    icon_url = f"{RAW_ASSETS_BASE}/gamecube-icon.png"
+    controller_url = f"{RAW_ASSETS_BASE}/gamecube-controller.png"
+    magazine_url = f"{RAW_ASSETS_BASE}/gamecube-magazine.png"
+
     html = f"""<!DOCTYPE html>
 <html lang="en">
 
@@ -56,17 +61,17 @@ def generate_html(games):
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Gamecube Games Collection</title>
 
-  <link rel="icon" href="https://cdn.sdappnet.cloud/rtx/images/gamecube-icon.png" type="image/png">
-  <link rel="apple-touch-icon" href="https://cdn.sdappnet.cloud/rtx/images/gamecube-icon.png" sizes="180x180">
-  <link rel="icon" type="image/png" href="https://cdn.sdappnet.cloud/rtx/images/gamecube-icon.png" sizes="192x192">
-  <link rel="icon" type="image/png" href="https://cdn.sdappnet.cloud/rtx/images/gamecube-icon.png" sizes="512x512">
+  <link rel="icon" href="{icon_url}" type="image/png">
+  <link rel="apple-touch-icon" href="{icon_url}" sizes="180x180">
+  <link rel="icon" type="image/png" href="{icon_url}" sizes="192x192">
+  <link rel="icon" type="image/png" href="{icon_url}" sizes="512x512">
   <meta itemprop="name" content="Gamecube Games Collection">
   <meta property="og:title" content="Gamecube Games Collection">
   <meta property="og:url" content="">
   <meta property="og:type" content="website">
   <meta name="twitter:title" content="Gamecube Games Collection">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="apple-touch-icon" href="https://cdn.sdappnet.cloud/rtx/images/gamecube-icon.png" sizes="180x180">
+  <link rel="apple-touch-icon" href="{icon_url}" sizes="180x180">
 
   <style>
     body {{
@@ -85,6 +90,13 @@ def generate_html(games):
       background-color: #1a1a1a;
       margin-top: 4px;
       z-index: 1000;
+    }}
+
+    .title-card-link {{
+      display: block;
+      text-decoration: none;
+      color: inherit;
+      min-width: 0;
     }}
 
     .title-card {{
@@ -182,7 +194,9 @@ def generate_html(games):
     /* Search container */
     #saved-search-container {{
       position: sticky;
+      top: 0;
       z-index: 10000;
+      background-color: #1a1a1a;
       margin-left: auto;
       margin-right: auto;
       margin: 8px 0px;
@@ -222,14 +236,13 @@ def generate_html(games):
       margin-top: 5px;
     }}
 
-    /* Class for cards with failed images - permanently hidden */
-    .image-failed {{
+    .hidden-game {{
       display: none !important;
     }}
 
-    /* Class for search filtering */
-    .hidden-game {{
-      display: none !important;
+    .highlight-saved {{
+      border: 3px solid #42991b;
+      box-shadow: 0 0 15px #42991b;
     }}
   </style>
 </head>
@@ -237,13 +250,13 @@ def generate_html(games):
 <body>
   <div id="saved-search-container">
     <div class="search-row">
-      <img src="https://cdn.sdappnet.cloud/rtx/images/gamecube-icon.png" class="icon" alt="Gamecube logo">
-      <input type="text" id="saved-search-input" placeholder="Search games...">
-      <a href="https://www.aliexpress.com/item/1005007539923790.html" target="_blank">
-        <img src="https://cdn.sdappnet.cloud/rtx/images/gamecube-controller.png" class="icon" alt="Gamecube">
+      <img src="{icon_url}" class="icon" alt="Gamecube logo">
+      <input type="text" id="saved-search-input" placeholder="Search {total_games} games... (Press '/' to focus)">
+      <a href="https://dolphin-emu.org/" target="_blank">
+        <img src="{controller_url}" class="icon" alt="Gamecube">
       </a>
-      <a href="https://cdn.sdappnet.cloud/rtx/gamecube_magazine.html" target="_blank">
-        <img src="https://cdn.sdappnet.cloud/rtx/images/gamecube-magazine.png" class="icon" alt="Gamecube Magazine">
+      <a href="https://igiteam.github.io/gamecubemagazines" target="_blank">
+        <img src="{magazine_url}" class="icon" alt="Gamecube Magazine">
       </a>
     </div>
     <div id="saved-results-count"></div>
@@ -253,31 +266,44 @@ def generate_html(games):
 """
 
     for game in games:
-        title = game['title'].replace('"', '&quot;')
-        
-        if game['cover_url'] != PLACEHOLDER_IMAGE:
-            cover_url = game['cover_url']
+        title = str(game.get("title", "")).replace('"', "&quot;")
+        raw_cover = str(game.get("cover_url") or "").strip()
+        raw_3d = str(game.get("3d_cover_url") or "").strip()
+
+        if raw_cover and raw_cover != PLACEHOLDER_IMAGE:
+            cover_url = raw_cover.replace('"', "&quot;")
             has_real_cover = True
-        elif game['3d_cover_url'] != PLACEHOLDER_IMAGE:
-            cover_url = game['3d_cover_url']
+        elif raw_3d and raw_3d != PLACEHOLDER_IMAGE:
+            cover_url = raw_3d.replace('"', "&quot;")
             has_real_cover = True
         else:
-            cover_url = PLACEHOLDER_IMAGE
+            cover_url = safe_placeholder
             has_real_cover = False
-        
+
         # If no real cover, show title overlay immediately
         title_display = "flex" if not has_real_cover else "none"
-        
+
         html += f"""
         <div class="col px-1 mb-4 title-card" data-title-name="{title}" data-title-status="Play">
-          <a target="_blank" rel="norefferer" href="https://github.com/igiteam/gamecube-covers">
+          <a target="_blank" rel="noopener noreferrer" href="https://github.com/igiteam/gamecube-covers">
             <div class="mx-auto title-card-container">
               <div class="title-card-image-container" style="position: relative;">
                 <img
                   src="{cover_url}"
                   loading="lazy"
                   title="{title}"
-                  onerror="this.closest('.title-card').classList.add('image-failed');">
+                  data-fallback-src="{safe_placeholder}"
+                  onerror="
+                    if (!this.dataset.fallbackApplied) {{
+                      this.dataset.fallbackApplied = '1';
+                      this.classList.add('error');
+                      if (this.dataset.fallbackSrc && this.src !== this.dataset.fallbackSrc) {{
+                        this.src = this.dataset.fallbackSrc;
+                      }}
+                      const fb = this.parentNode.querySelector('.fallback-title');
+                      if (fb) fb.style.display = 'flex';
+                    }}
+                  ">
                 <div class="fallback-title" style="display: {title_display}; position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(transparent, rgba(0,0,0,0.9)); color: white; padding: 15px 8px 8px 8px; font-size: 12px; text-align: center; font-weight: 500;">{title}</div>
               </div>
               <div class="fill-color-Playable card-body text-center py-1 my-0"><small><strong>Play</strong></small></div>
@@ -289,11 +315,14 @@ def generate_html(games):
   </div>
 
   <script>
+    const resultsContainer = document.getElementById('results');
+    const searchInput = document.getElementById('saved-search-input');
+    const resultsCount = document.getElementById('saved-results-count');
+
     // Convert title cards to links
     function wrapCardsWithLinks() {{
       document.querySelectorAll('.title-card').forEach(card => {{
-        // Skip if card image failed
-        if (card.classList.contains('image-failed')) return;
+        if (card.parentElement?.classList.contains('title-card-link')) return;
 
         const serial = card.getAttribute('data-serial');
         const title = card.getAttribute('data-title-name');
@@ -327,13 +356,13 @@ def generate_html(games):
           if (targetUrl) {{
             link.href = targetUrl.replace(/\\/$/, '') + '/gamecube/' + url_path;
           }} else {{
-            link.href = 'https://meyt.netlify.app/search/' + url_path + ' gamecube';
+            link.href = 'https://meyt.macosxjs.com/search/' + url_path + ' gamecube';
           }}
 
           link.className = 'title-card-link';
           link.rel = 'noopener noreferrer';
           link.target = '_blank';
-          
+
           if (title) link.setAttribute('data-title-name', title);
           if (serial) link.setAttribute('data-serial', serial);
           if (status) link.setAttribute('data-title-status', status);
@@ -349,48 +378,111 @@ def generate_html(games):
       }});
     }}
 
-    // Run link wrapping after a delay to let images fail first
-    setTimeout(wrapCardsWithLinks, 1000);
+    wrapCardsWithLinks();
 
-    // Search functionality - FIXED VERSION (NO GREEN BORDERS)
-    document.getElementById('saved-search-input').addEventListener('input', function (e) {{
-      const searchTerm = e.target.value.toLowerCase();
-      // Target the title-card-link elements directly
-      const links = document.querySelectorAll('.title-card-link');
-      let count = 0;
+    // Save original alphabetical order of wrapped card links
+    const originalLinks = Array.from(
+      resultsContainer.querySelectorAll(':scope > .title-card-link')
+    );
 
-      links.forEach(link => {{
-        const title = link.getAttribute('data-title-name') || '';
-
-        if (title.toLowerCase().includes(searchTerm) && searchTerm) {{
-          // Show this item
-          link.classList.remove('hidden-game');
-          count++;
-        }} else if (searchTerm) {{
-          // Hide this item
-          link.classList.add('hidden-game');
+    // Keep ?search= synced with the input bar in real time
+    function syncSearchParamToUrl(rawValue) {{
+      try {{
+        const url = new URL(window.location.href);
+        const trimmed = rawValue.trim();
+        if (trimmed) {{
+          url.searchParams.set('search', trimmed);
         }} else {{
-          // Show all when search is cleared
-          link.classList.remove('hidden-game');
+          url.searchParams.delete('search');
+        }}
+        window.history.replaceState(null, '', url.toString());
+      }} catch (err) {{
+        // Ignore history restrictions if opened in restricted context
+      }}
+    }}
+
+    // Apply search filter, move matches to top, and optionally update URL query string
+    function applySearchFilter(rawValue, updateUrl = true) {{
+      const searchTerm = rawValue.toLowerCase().trim();
+
+      if (updateUrl) {{
+        syncSearchParamToUrl(rawValue);
+      }}
+
+      const matchingLinks = [];
+      const remainingLinks = [];
+
+      originalLinks.forEach(link => {{
+        const card = link.querySelector('.title-card');
+        const title = (
+          link.getAttribute('data-title-name') ||
+          card?.getAttribute('data-title-name') ||
+          ''
+        ).toLowerCase();
+
+        if (searchTerm && title.includes(searchTerm)) {{
+          matchingLinks.push(link);
+        }} else {{
+          remainingLinks.push(link);
         }}
       }});
 
-      document.getElementById('saved-results-count').textContent =
-        searchTerm ? `Found ${{count}} game${{count !== 1 ? 's' : ''}}` : '';
-    }});
+      const orderedLinks = searchTerm
+        ? [...matchingLinks, ...remainingLinks]
+        : originalLinks;
 
-    // Keyboard shortcut
-    document.addEventListener('keydown', function(e) {{
-      if (e.key === '/' && !document.getElementById('saved-search-input').matches(':focus')) {{
-        e.preventDefault();
-        document.getElementById('saved-search-input').focus();
+      orderedLinks.forEach(link => {{
+        const isMatch = matchingLinks.includes(link);
+        const card = link.querySelector('.title-card');
+
+        link.classList.toggle('hidden-game', !!searchTerm && !isMatch);
+        if (card) {{
+          card.classList.toggle('highlight-saved', !!searchTerm && isMatch);
+        }}
+
+        resultsContainer.appendChild(link);
+      }});
+
+      resultsCount.textContent =
+        searchTerm ? `Found ${{matchingLinks.length}} game${{matchingLinks.length !== 1 ? 's' : ''}}` : '';
+    }}
+
+    function applySearchFromUrl() {{
+      const params = new URLSearchParams(window.location.search);
+      const initialSearch = params.get('search');
+      if (initialSearch && initialSearch.trim() !== '') {{
+        searchInput.value = initialSearch;
+        applySearchFilter(initialSearch, false);
       }}
+    }}
+
+    applySearchFromUrl();
+    if (document.readyState === 'loading') {{
+      document.addEventListener('DOMContentLoaded', function() {{
+        wrapCardsWithLinks();
+        applySearchFromUrl();
+      }});
+    }}
+    setTimeout(function() {{
+      wrapCardsWithLinks();
+      applySearchFromUrl();
+    }}, 500);
+
+    // Real-time search + URL sync
+    searchInput.addEventListener('input', function (e) {{
+      applySearchFilter(e.target.value, true);
     }});
 
-    // Initial hide of any images that already failed
-    document.querySelectorAll('.title-card img').forEach(img => {{
-      if (img.complete && img.naturalHeight === 0) {{
-        img.closest('.title-card').classList.add('image-failed');
+    // Keyboard shortcuts: '/' focuses search, 'Escape' clears search and URL param
+    document.addEventListener('keydown', function(e) {{
+      if (e.key === '/' && document.activeElement !== searchInput) {{
+        e.preventDefault();
+        searchInput.focus();
+      }}
+      if (e.key === 'Escape' && document.activeElement === searchInput) {{
+        searchInput.value = '';
+        applySearchFilter('', true);
+        searchInput.blur();
       }}
     }});
   </script>
@@ -401,24 +493,26 @@ def generate_html(games):
 
     return html
 
+
 def main():
     print("🎮 Gamecube Games Grid Generator (Xemu Style)")
     print("=" * 50)
-    
+
     games = load_games_data()
     if not games:
         return
-    
+
     print("🔄 Generating grid website...")
     html_content = generate_html(games)
-    
-    with open(OUTPUT_HTML, 'w', encoding='utf-8') as f:
+
+    with open(OUTPUT_HTML, "w", encoding="utf-8") as f:
         f.write(html_content)
-    
+
     print(f"✅ Website generated: {OUTPUT_HTML}")
     print(f"\n📊 Statistics:")
     print(f"   - Total games: {len(games)}")
-    print(f"   - With 2D covers: {sum(1 for g in games if g['cover_url'] != PLACEHOLDER_IMAGE)}")
+    print(f"   - With 2D covers: {sum(1 for g in games if g.get('cover_url') != PLACEHOLDER_IMAGE)}")
+
 
 if __name__ == "__main__":
     main()
