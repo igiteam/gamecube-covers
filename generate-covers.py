@@ -49,9 +49,6 @@ def generate_html(games):
 
     total_games = len(games)
     safe_placeholder = PLACEHOLDER_IMAGE.replace('"', "&quot;")
-    icon_url = f"{RAW_ASSETS_BASE}/gamecube-icon.png"
-    controller_url = f"{RAW_ASSETS_BASE}/gamecube-controller.png"
-    magazine_url = f"{RAW_ASSETS_BASE}/gamecube-magazine.png"
 
     html = f"""<!DOCTYPE html>
 <html lang="en">
@@ -61,17 +58,17 @@ def generate_html(games):
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Gamecube Games Collection</title>
 
-  <link rel="icon" href="{icon_url}" type="image/png">
-  <link rel="apple-touch-icon" href="{icon_url}" sizes="180x180">
-  <link rel="icon" type="image/png" href="{icon_url}" sizes="192x192">
-  <link rel="icon" type="image/png" href="{icon_url}" sizes="512x512">
+  <link rel="icon" href="https://raw.githubusercontent.com/igiteam/gamecube-covers/refs/heads/main/gamecube-icon.png" type="image/png">
+  <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/igiteam/gamecube-covers/refs/heads/main/gamecube-icon.png" sizes="180x180">
+  <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/igiteam/gamecube-covers/refs/heads/main/gamecube-icon.png" sizes="192x192">
+  <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/igiteam/gamecube-covers/refs/heads/main/gamecube-icon.png" sizes="512x512">
   <meta itemprop="name" content="Gamecube Games Collection">
   <meta property="og:title" content="Gamecube Games Collection">
   <meta property="og:url" content="">
   <meta property="og:type" content="website">
   <meta name="twitter:title" content="Gamecube Games Collection">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="apple-touch-icon" href="{icon_url}" sizes="180x180">
+  <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/igiteam/gamecube-covers/refs/heads/main/gamecube-icon.png" sizes="180x180">
 
   <style>
     body {{
@@ -250,13 +247,13 @@ def generate_html(games):
 <body>
   <div id="saved-search-container">
     <div class="search-row">
-      <img src="{icon_url}" class="icon" alt="Gamecube logo">
+      <img src="https://raw.githubusercontent.com/igiteam/gamecube-covers/refs/heads/main/gamecube-icon.png" class="icon" alt="Gamecube logo">
       <input type="text" id="saved-search-input" placeholder="Search {total_games} games... (Press '/' to focus)">
       <a href="https://dolphin-emu.org/" target="_blank">
-        <img src="{controller_url}" class="icon" alt="Gamecube">
+        <img src="https://raw.githubusercontent.com/igiteam/gamecube-covers/refs/heads/main/gamecube-controller.png" class="icon" alt="Gamecube">
       </a>
       <a href="https://igiteam.github.io/gamecubemagazines" target="_blank">
-        <img src="{magazine_url}" class="icon" alt="Gamecube Magazine">
+        <img src="https://raw.githubusercontent.com/igiteam/gamecube-covers/refs/heads/main/gamecube-magazine.png" class="icon" alt="Gamecube Magazine">
       </a>
     </div>
     <div id="saved-results-count"></div>
@@ -433,13 +430,7 @@ def generate_html(games):
 
       orderedLinks.forEach(link => {{
         const isMatch = matchingLinks.includes(link);
-        const card = link.querySelector('.title-card');
-
         link.classList.toggle('hidden-game', !!searchTerm && !isMatch);
-        if (card) {{
-          card.classList.toggle('highlight-saved', !!searchTerm && isMatch);
-        }}
-
         resultsContainer.appendChild(link);
       }});
 
