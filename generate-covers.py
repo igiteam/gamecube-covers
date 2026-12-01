@@ -55,38 +55,53 @@ def generate_html(games):
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gamecube Games Collection</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1a1a1a">
+  <meta name="description" content="Browse and search {total_games} GameCube game covers with instant filtering, zoom, and saved scroll position.">
+  <title>Gamecube Games Collection - {total_games} Games</title>
 
   <link rel="icon" href="https://raw.githubusercontent.com/igiteam/gamecube-covers/refs/heads/master/gamecube-icon.png" type="image/png">
   <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/igiteam/gamecube-covers/refs/heads/master/gamecube-icon.png" sizes="180x180">
   <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/igiteam/gamecube-covers/refs/heads/master/gamecube-icon.png" sizes="192x192">
   <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/igiteam/gamecube-covers/refs/heads/master/gamecube-icon.png" sizes="512x512">
   <meta itemprop="name" content="Gamecube Games Collection">
-  <meta property="og:title" content="Gamecube Games Collection">
+  <meta property="og:title" content="Gamecube Games Collection - {total_games} Games">
+  <meta property="og:description" content="Browse and search {total_games} GameCube game covers with instant filtering, zoom, and saved scroll position.">
+  <meta property="og:image" content="https://raw.githubusercontent.com/igiteam/gamecube-covers/refs/heads/master/gamecube-icon.png">
   <meta property="og:url" content="">
   <meta property="og:type" content="website">
-  <meta name="twitter:title" content="Gamecube Games Collection">
+  <meta name="twitter:title" content="Gamecube Games Collection - {total_games} Games">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/igiteam/gamecube-covers/refs/heads/master/gamecube-icon.png" sizes="180x180">
 
   <style>
-    body {{
+    :root {{
+      --zoom: 1;
+    }}
+
+    *, *::before, *::after {{
+      box-sizing: border-box;
+    }}
+
+    html, body {{
+      width: 100%;
+      min-height: 100vh;
+      min-height: 100dvh;
       background-color: #1a1a1a;
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-      margin: 4px 20px;
-      padding: 0;
+      margin: 0;
+      padding: 4px 14px calc(64px + env(safe-area-inset-bottom, 0px)) 14px;
+      overflow-x: hidden;
     }}
 
     #results {{
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(auto-fill, minmax(calc(200px * var(--zoom)), 1fr));
+      gap: calc(10px * var(--zoom));
       max-width: 1400px;
-      margin: 0 auto;
+      margin: 4px auto 0;
       background-color: #1a1a1a;
-      margin-top: 4px;
-      z-index: 1000;
+      position: relative;
+      z-index: 1;
     }}
 
     .title-card-link {{
@@ -104,7 +119,7 @@ def generate_html(games):
     }}
 
     .title-card:hover {{
-      transform: scale(1.05);
+      transform: scale(1.04);
       z-index: 10;
     }}
 
@@ -125,20 +140,18 @@ def generate_html(games):
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transition: opacity 0.3s;
+      display: block;
+      transition: opacity 0.25s;
     }}
 
     /* Style for when image fails to load */
     .title-card-image-container img.error {{
-      opacity: 0;
+      opacity: 0.25;
     }}
 
     .title-card-image-container .fallback-title {{
       position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
+      inset: 0;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -146,8 +159,8 @@ def generate_html(games):
       padding: 10px;
       box-sizing: border-box;
       background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%);
-      color: #888;
-      font-size: 14px;
+      color: #ddd;
+      font-size: clamp(11px, calc(13px * var(--zoom)), 17px);
       font-weight: 500;
       word-break: break-word;
       border: 1px solid #333;
@@ -162,7 +175,7 @@ def generate_html(games):
     .card-body {{
       flex: 1 1 auto;
       min-height: 1px;
-      padding: 0.5rem 1.25rem !important;
+      padding: calc(0.45rem * var(--zoom)) calc(0.75rem * var(--zoom)) !important;
     }}
 
     .text-center {{
@@ -180,7 +193,7 @@ def generate_html(games):
     }}
 
     small {{
-      font-size: 80%;
+      font-size: clamp(10px, calc(12px * var(--zoom)), 15px);
     }}
 
     a {{
@@ -192,27 +205,29 @@ def generate_html(games):
     #saved-search-container {{
       position: sticky;
       top: 0;
-      z-index: 10000;
+      z-index: 1000;
       background-color: #1a1a1a;
-      margin-left: auto;
-      margin-right: auto;
-      margin: 8px 0px;
+      margin: 8px auto;
+      padding: 4px 0;
     }}
 
     #saved-search-input {{
       padding: 10px;
-      width: calc(100% - 20px);
+      width: 100%;
+      min-width: 0;
       border: 1px solid #555;
       border-radius: 4px;
       background: #444;
       color: white;
       flex: 1;
+      font-size: 16px;
     }}
 
     .search-row {{
       display: flex;
       align-items: center;
       gap: 10px;
+      min-width: 0;
     }}
 
     .icon {{
@@ -220,6 +235,7 @@ def generate_html(games):
       height: 34px;
       border-radius: 4px;
       object-fit: cover;
+      flex-shrink: 0;
     }}
 
     #saved-search-input::placeholder {{
@@ -233,13 +249,109 @@ def generate_html(games):
       margin-top: 5px;
     }}
 
-    .hidden-game {{
+    .hidden-game,
+    .title-card-link.hidden-game {{
       display: none !important;
     }}
 
     .highlight-saved {{
       border: 3px solid #42991b;
       box-shadow: 0 0 15px #42991b;
+    }}
+
+    /* Fixed Bottom Bar: Zoom on left, Go to Top on right (no extra searchbar) */
+    .bottom-bar {{
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      width: 100%;
+      min-height: calc(46px + env(safe-area-inset-bottom, 0px));
+      padding: 6px 14px calc(6px + env(safe-area-inset-bottom, 0px)) 14px;
+      z-index: 10001;
+      background: rgba(20, 20, 20, 0.95);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }}
+
+    .bottom-zoom {{
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }}
+
+    .zoom-icon {{
+      color: #bbb;
+      font-size: 12px;
+      user-select: none;
+      flex-shrink: 0;
+    }}
+
+    #zoom-slider {{
+      width: 120px;
+      min-width: 0;
+      height: 4px;
+      cursor: pointer;
+      accent-color: #42991b;
+    }}
+
+    #zoom-value {{
+      color: #e6e6e6;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      min-width: 40px;
+      flex-shrink: 0;
+    }}
+
+    #scroll-top {{
+      background: #42991b;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      height: 30px;
+      padding: 0 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      transition: background-color 0.2s, transform 0.15s;
+    }}
+
+    #scroll-top:hover {{
+      background: #357a15;
+      transform: translateY(-1px);
+    }}
+
+    #scroll-top:active {{
+      transform: scale(0.96);
+    }}
+
+    @media (max-width: 560px) {{
+      html, body {{
+        padding: 4px 8px calc(62px + env(safe-area-inset-bottom, 0px)) 8px;
+      }}
+      #zoom-slider {{
+        width: 84px;
+      }}
+      #zoom-value {{
+        font-size: 11px;
+        min-width: 34px;
+      }}
+      #scroll-top {{
+        padding: 0 10px;
+        font-size: 12px;
+      }}
     }}
   </style>
 </head>
@@ -249,10 +361,10 @@ def generate_html(games):
     <div class="search-row">
       <img src="https://raw.githubusercontent.com/igiteam/gamecube-covers/refs/heads/master/gamecube-icon.png" class="icon" alt="Gamecube logo">
       <input type="text" id="saved-search-input" placeholder="Search {total_games} games... (Press '/' to focus)">
-      <a href="https://dolphin-emu.org/" target="_blank">
+      <a href="https://dolphin-emu.org/" target="_blank" rel="noopener noreferrer">
         <img src="https://raw.githubusercontent.com/igiteam/gamecube-covers/refs/heads/master/gamecube-controller.png" class="icon" alt="Gamecube">
       </a>
-      <a href="https://igiteam.github.io/gamecubemagazines" target="_blank">
+      <a href="https://igiteam.github.io/gamecubemagazines" target="_blank" rel="noopener noreferrer">
         <img src="https://raw.githubusercontent.com/igiteam/gamecube-covers/refs/heads/master/gamecube-magazine.png" class="icon" alt="Gamecube Magazine">
       </a>
     </div>
@@ -284,11 +396,13 @@ def generate_html(games):
         <div class="col px-1 mb-4 title-card" data-title-name="{title}" data-title-status="Play">
           <a target="_blank" rel="noopener noreferrer" href="https://github.com/igiteam/gamecube-covers">
             <div class="mx-auto title-card-container">
-              <div class="title-card-image-container" style="position: relative;">
+              <div class="title-card-image-container">
                 <img
                   src="{cover_url}"
                   loading="lazy"
+                  decoding="async"
                   title="{title}"
+                  alt="{title}"
                   data-fallback-src="{safe_placeholder}"
                   onerror="
                     if (!this.dataset.fallbackApplied) {{
@@ -299,9 +413,13 @@ def generate_html(games):
                       }}
                       const fb = this.parentNode.querySelector('.fallback-title');
                       if (fb) fb.style.display = 'flex';
+                    }} else {{
+                      this.classList.add('error');
+                      const fb = this.parentNode.querySelector('.fallback-title');
+                      if (fb) fb.style.display = 'flex';
                     }}
                   ">
-                <div class="fallback-title" style="display: {title_display}; position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(transparent, rgba(0,0,0,0.9)); color: white; padding: 15px 8px 8px 8px; font-size: 12px; text-align: center; font-weight: 500;">{title}</div>
+                <div class="fallback-title" style="display: {title_display};">{title}</div>
               </div>
               <div class="fill-color-Playable card-body text-center py-1 my-0"><small><strong>Play</strong></small></div>
             </div>
@@ -311,10 +429,90 @@ def generate_html(games):
     html += f"""
   </div>
 
+  <div class="bottom-bar">
+    <div class="bottom-zoom">
+      <span class="zoom-icon" title="Smaller covers">▫</span>
+      <input type="range" id="zoom-slider" min="50" max="160" value="100" step="5" title="Card Zoom">
+      <span class="zoom-icon" title="Larger covers">◻</span>
+      <span id="zoom-value">100%</span>
+    </div>
+    <button id="scroll-top" type="button" title="Go to top">↑ Top</button>
+  </div>
+
   <script>
     const resultsContainer = document.getElementById('results');
     const searchInput = document.getElementById('saved-search-input');
     const resultsCount = document.getElementById('saved-results-count');
+    const zoomSlider = document.getElementById('zoom-slider');
+    const zoomValueEl = document.getElementById('zoom-value');
+    const scrollTopBtn = document.getElementById('scroll-top');
+
+    const ZOOM_STORAGE_KEY = 'gamecubegames-grid-zoom';
+    const SCROLL_STORAGE_KEY = 'gamecubegames-scroll-y';
+
+    let currentZoom = 100;
+    let isRestoringScroll = false;
+    let scrollSaveTimer = null;
+
+    function loadSavedZoom() {{
+      try {{
+        const saved = localStorage.getItem(ZOOM_STORAGE_KEY);
+        if (saved && !isNaN(saved)) {{
+          currentZoom = Math.min(160, Math.max(50, parseInt(saved, 10)));
+        }}
+      }} catch (err) {{}}
+      zoomSlider.value = currentZoom;
+      zoomValueEl.textContent = currentZoom + '%';
+      document.documentElement.style.setProperty('--zoom', currentZoom / 100);
+    }}
+
+    function applyZoom(newZoom) {{
+      currentZoom = Math.min(160, Math.max(50, parseInt(newZoom, 10) || 100));
+      document.documentElement.style.setProperty('--zoom', currentZoom / 100);
+      zoomSlider.value = currentZoom;
+      zoomValueEl.textContent = currentZoom + '%';
+      try {{
+        localStorage.setItem(ZOOM_STORAGE_KEY, String(currentZoom));
+      }} catch (err) {{}}
+    }}
+
+    function saveScrollPosition() {{
+      if (isRestoringScroll) return;
+      const activeSearch = String(searchInput?.value || '').trim();
+      if (activeSearch) return;
+      try {{
+        const y = Math.max(0, Math.round(window.scrollY || window.pageYOffset || 0));
+        localStorage.setItem(SCROLL_STORAGE_KEY, String(y));
+      }} catch (err) {{}}
+    }}
+
+    function clearSavedScrollPosition() {{
+      try {{
+        localStorage.removeItem(SCROLL_STORAGE_KEY);
+      }} catch (err) {{}}
+    }}
+
+    function restoreSavedScrollPosition() {{
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('search') && params.get('search').trim() !== '') return;
+      let savedY = 0;
+      try {{
+        const raw = localStorage.getItem(SCROLL_STORAGE_KEY);
+        if (raw && !isNaN(raw)) {{
+          savedY = Math.max(0, parseInt(raw, 10));
+        }}
+      }} catch (err) {{}}
+      if (savedY <= 20) return;
+
+      isRestoringScroll = true;
+      requestAnimationFrame(() => {{
+        window.scrollTo(0, savedY);
+        requestAnimationFrame(() => {{
+          window.scrollTo(0, savedY);
+          isRestoringScroll = false;
+        }});
+      }});
+    }}
 
     // Convert title cards to links
     function wrapCardsWithLinks() {{
@@ -436,6 +634,10 @@ def generate_html(games):
 
       resultsCount.textContent =
         searchTerm ? `Found ${{matchingLinks.length}} game${{matchingLinks.length !== 1 ? 's' : ''}}` : '';
+
+      if (!searchTerm) {{
+        restoreSavedScrollPosition();
+      }}
     }}
 
     function applySearchFromUrl() {{
@@ -444,20 +646,36 @@ def generate_html(games):
       if (initialSearch && initialSearch.trim() !== '') {{
         searchInput.value = initialSearch;
         applySearchFilter(initialSearch, false);
+        return true;
       }}
+      return false;
     }}
 
-    applySearchFromUrl();
-    if (document.readyState === 'loading') {{
-      document.addEventListener('DOMContentLoaded', function() {{
-        wrapCardsWithLinks();
-        applySearchFromUrl();
+    loadSavedZoom();
+    if (!applySearchFromUrl()) {{
+      restoreSavedScrollPosition();
+    }}
+
+    if (zoomSlider) {{
+      zoomSlider.addEventListener('input', (e) => {{
+        applyZoom(e.target.value);
       }});
     }}
-    setTimeout(function() {{
-      wrapCardsWithLinks();
-      applySearchFromUrl();
-    }}, 500);
+
+    if (scrollTopBtn) {{
+      scrollTopBtn.addEventListener('click', () => {{
+        clearSavedScrollPosition();
+        window.scrollTo({{ top: 0, behavior: 'smooth' }});
+      }});
+    }}
+
+    window.addEventListener('scroll', () => {{
+      if (isRestoringScroll) return;
+      clearTimeout(scrollSaveTimer);
+      scrollSaveTimer = setTimeout(saveScrollPosition, 120);
+    }}, {{ passive: true }});
+
+    window.addEventListener('pagehide', saveScrollPosition);
 
     // Real-time search + URL sync
     searchInput.addEventListener('input', function (e) {{
